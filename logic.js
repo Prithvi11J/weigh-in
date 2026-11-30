@@ -171,6 +171,7 @@ export function toBackupJSON(data) {
 export function parseImport(text) {
   const trimmed = String(text || '').trim();
   if (!trimmed) throw new Error('The file is empty.');
+  if (trimmed.startsWith('PK')) throw new Error('This is an Excel (.xlsx) file. Please pick the original .csv file instead.');
   let raw = {};
   let settings;
   if (trimmed.startsWith('{')) {

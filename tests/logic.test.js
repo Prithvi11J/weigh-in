@@ -120,6 +120,7 @@ test('import gives friendly errors', () => {
   assert.throws(() => parseImport(''), /empty/);
   assert.throws(() => parseImport('{oops'), /not a valid/);
   assert.throws(() => parseImport('hello,world'), /No valid/);
+  assert.throws(() => parseImport('PKxlsx'), /Excel/);
 });
 
 test('2-decimal scale readings are kept and shown', async () => {
