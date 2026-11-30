@@ -7,7 +7,7 @@ import { QUOTES } from './quotes.js';
 
 // ---------- Storage (on this phone only) ----------
 const KEY = 'weighin.v1';
-const blank = () => ({ entries: {}, settings: { goal: null, height: null, name: '', lastBackup: null } });
+const blank = () => ({ entries: {}, settings: { goal: null, height: null, name: '', accent: 'blue', lastBackup: null } });
 
 function load() {
   try {
@@ -360,7 +360,7 @@ document.addEventListener('click', async (e) => {
     return;
   }
   const ok = await shareOrDownload(
-    toBackupJSON({ entries: state.entries, settings: { goal: state.settings.goal, height: state.settings.height, name: state.settings.name } }),
+    toBackupJSON({ entries: state.entries, settings: { goal: state.settings.goal, height: state.settings.height, name: state.settings.name, accent: state.settings.accent } }),
     `weigh-in-backup-${stamp}.json`, 'application/json',
   );
   if (ok) {
@@ -388,6 +388,7 @@ $('#importFile').addEventListener('change', async (e) => {
       if (Number.isFinite(settings.goal)) state.settings.goal = settings.goal;
       if (Number.isFinite(settings.height)) state.settings.height = settings.height;
       if (typeof settings.name === 'string') state.settings.name = settings.name.slice(0, 24);
+      if (settings.accent === 'red' || settings.accent === 'blue') state.settings.accent = settings.accent;
     }
     if (!persist()) return;
     fillSettings();
@@ -408,7 +409,22 @@ function renderBackup() {
 }
 
 // ---------- Render all ----------
+function applyAccent() {
+  const red = state.settings.accent === 'red';
+  if (red) document.documentElement.dataset.accent = 'red';
+  else delete document.documentElement.dataset.accent;
+  document.querySelectorAll('.swatch').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.accent === (red ? 'red' : 'blue'))));
+}
+document.querySelectorAll('.swatch').forEach((b) =>
+  b.addEventListener('click', () => {
+    state.settings.accent = b.dataset.accent;
+    persist();
+    render();
+  }),
+);
+
 function renderPersonal() {
+  applyAccent();
   $('#hello').textContent = greeting(new Date().getHours(), state.settings.name);
   $('#quote').textContent = quoteForDay(today(), QUOTES);
 }

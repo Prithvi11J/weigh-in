@@ -13,6 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <script>try{var a=JSON.parse(localStorage.getItem('weighin.v1')||'{}').settings;if(a&&a.accent==='red')document.documentElement.dataset.accent='red'}catch(e){}</script>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -108,8 +109,13 @@
 
     <!-- Settings -->
     <details class="card" id="settings">
-      <summary><h2>Name, goal & height</h2></summary>
+      <summary><h2>Colour, name & goal</h2></summary>
       <form id="settingsForm" class="settings" novalidate>
+        <div class="field-label">Colour</div>
+        <div class="swatches" role="group" aria-label="App colour">
+          <button type="button" class="swatch" data-accent="blue" aria-pressed="true"><i style="background:#1f8bff"></i>Electric blue</button>
+          <button type="button" class="swatch" data-accent="red" aria-pressed="false"><i style="background:#ff2800"></i>Ferrari red</button>
+        </div>
         <label>Your name <span class="muted">for the greeting, optional</span>
           <input id="name" autocomplete="given-name" placeholder="e.g. Prithvi" maxlength="24">
         </label>

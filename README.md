@@ -16,7 +16,7 @@ Each day the trend moves 10% of the way toward the new reading, so one salty din
 - Chart (30 days / 90 days / all) with daily dots and the trend line
 - History with edit and delete; back-fill a missed day using the date picker
 - Typo guard (e.g. 7.5 instead of 75) and a check for readings far from your trend
-- Black theme, a daily motivation line and a greeting (add your name in settings)
+- Black theme (electric blue or Ferrari red accent), a daily motivation line and a greeting (add your name in settings)
 - Streak counter
 - Works offline and installs to your home screen (PWA)
 - Backup and restore (JSON), export to Excel (CSV), weekly backup reminder
