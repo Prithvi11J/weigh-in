@@ -58,12 +58,12 @@ export function round1(n) {
   return Math.round(n * 10) / 10;
 }
 
-/** Scales often show 0.05 kg steps (70.15), so readings keep 2 decimals. */
+/** Scales often show 0.05 kg steps (e.g. 64.35), so readings keep 2 decimals. */
 export function round2(n) {
   return Math.round(n * 100) / 100;
 }
 
-/** 70.15 -> "70.15", 70.1 -> "70.1", 70 -> "70.0" */
+/** 64.35 -> "64.35", 70.1 -> "70.1", 70 -> "70.0" */
 export function formatWeight(n) {
   const two = round2(n).toFixed(2);
   return two.endsWith('0') ? two.slice(0, -1) : two;
