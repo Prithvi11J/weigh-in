@@ -1,16 +1,18 @@
 :root {
   --bg: #000000;
-  --card: #0e0e0e;
-  --card-2: #161616;
-  --text: #f5f5f5;
-  --muted: #8b8b8b;
-  --line: #222222;
+  --card: rgba(20, 30, 52, .55);
+  --card-2: rgba(30, 44, 74, .6);
+  --text: #f5f7ff;
+  --muted: #8d9bbb;
+  --line: rgba(80, 110, 170, .22);
   --accent: #1f8bff;
   --accent-soft: rgba(31, 139, 255, .14);
   --accent-text: #ffffff;
   --down: #3da0ff;
   --up: #ff9f43;
-  --dot: #4d4d4d;
+  --dot: #4a5674;
+  --glow: #0d2350;
+  --glow-mid: #050a18;
   --goal: #b197fc;
   --danger: #ff6b6b;
   --shadow: none;
@@ -24,11 +26,18 @@
   --accent-text: #ffffff;
   --down: #ffffff;
   --up: #ff6a4d;
+  --glow: #3a0d06;
+  --glow-mid: #120403;
 }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
+/* Midnight glow: a soft light from the top, fixed so it doesn't scroll (works on iPhone too) */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(120% 60% at 50% 0%, var(--glow) 0%, var(--glow-mid) 45%, var(--bg) 100%);
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -206,3 +215,32 @@ h1 .dot-accent { color: var(--accent); }
 .swatch i { width: 18px; height: 18px; border-radius: 50%; display: inline-block; }
 .swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .field-label { font-size: .9rem; font-weight: 550; margin-bottom: 4px; }
+
+/* Progress chart v2 */
+.chart { position: relative; }
+.chart .grid.soft { stroke-dasharray: 2 4; opacity: .8; }
+.chart .dot.faint { fill: var(--muted); opacity: .45; }
+.chart .trend.glow { stroke-width: 3; filter: drop-shadow(0 0 6px var(--accent)); }
+.chart .halo { fill: var(--accent); opacity: .25; }
+.chart .end { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+.chart .pill rect { fill: var(--accent); }
+.chart .pill text { fill: var(--accent-text); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chart .goal-label { fill: var(--goal); font-size: 11px; font-weight: 600; }
+.chart .cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .tip {
+  position: absolute; top: -6px; transform: translateX(-50%); pointer-events: none;
+  background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px;
+  font-size: .78rem; white-space: nowrap; display: grid; gap: 1px; box-shadow: 0 6px 20px rgba(0,0,0,.5);
+}
+.chart .tip span { color: var(--muted); }
+.chart svg { touch-action: pan-y; }
+.chart .bar { fill: var(--card-2); stroke: var(--line); }
+.chart .bar-now { fill: var(--accent); stroke: none; }
+.chart .bar-val { fill: var(--text); font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chart .bar-now + .bar-val { fill: var(--accent-text); }
+.chart .bar-chg { fill: var(--muted); font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chart .bar-chg.down { fill: var(--down); }
+.chart .bar-chg.up { fill: var(--up); }
+.chart-sum { display: flex; align-items: baseline; gap: 8px; margin: -4px 0 6px; }
+.chart-sum b { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.chart .axis.wk { font-size: 9.5px; }
