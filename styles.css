@@ -244,3 +244,8 @@ h1 .dot-accent { color: var(--accent); }
 .chart-sum { display: flex; align-items: baseline; gap: 8px; margin: -4px 0 6px; }
 .chart-sum b { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
 .chart .axis.wk { font-size: 9.5px; }
+.chart-hint { margin: -4px 0 0; height: 26px; font-size: .78rem; color: var(--muted); }
+.chart .tip { top: -32px; z-index: 2; }
+.key-dot { background: var(--muted); opacity: .6; }
+.chart .tip { background: #141d33; }
+:root[data-accent="red"] .chart .tip { background: #1f1414; }

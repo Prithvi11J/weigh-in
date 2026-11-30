@@ -148,3 +148,13 @@ test('greeting by time of day, with optional name', async () => {
   assert.equal(greeting(20, '  '), 'Good evening');
   assert.equal(greeting(4, 'Sam'), 'Up early, Sam');
 });
+
+test('weeklyStats groups by Monday-start week', async () => {
+  const { weeklyStats } = await import('../charts.js');
+  const s = trendSeries({ '2026-11-23': 70, '2026-11-29': 72, '2026-11-30': 71 }); // Mon, Sun, Mon
+  const w = weeklyStats(s);
+  assert.equal(w.length, 2);
+  assert.equal(w[0].start, '2026-11-23');
+  assert.equal(w[0].avg, 71);
+  assert.equal(w[1].change, 0);
+});

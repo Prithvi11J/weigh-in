@@ -4,6 +4,7 @@ import {
   toCSV, toBackupJSON, parseImport, quoteForDay, greeting,
 } from './logic.js';
 import { QUOTES } from './quotes.js';
+import { renderGlow } from './charts.js';
 
 // ---------- Storage (on this phone only) ----------
 const KEY = 'weighin.v1';
@@ -176,66 +177,9 @@ function renderStats(series) {
   else goalSub.textContent = `${fmt(Math.abs(left))} kg to go · trend is flat`;
 }
 
-// ---------- Chart (hand-drawn SVG, no libraries) ----------
+// ---------- Chart: glow line, touch and slide to see any day (charts.js) ----------
 function renderChart(series) {
-  const box = $('#chart');
-  const W = Math.max(280, Math.round(box.clientWidth || 340));
-  const H = 210;
-  const pad = { l: 36, r: 8, t: 10, b: 24 };
-  const goal = state.settings.goal;
-
-  let data = series;
-  if (range !== 'all' && series.length) {
-    const from = addDays(series[series.length - 1].date, -(Number(range) - 1));
-    data = series.filter((p) => p.date >= from);
-  }
-
-  if (data.length < 2) {
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Chart">
-      <text class="empty" x="${W / 2}" y="${H / 2}" text-anchor="middle">Your chart appears after 2 weigh-ins</text></svg>`;
-    $('#goalKey').hidden = $('#goalKeyText').hidden = true;
-    return;
-  }
-
-  const vals = [];
-  data.forEach((p) => { vals.push(p.trend); if (p.weight !== null) vals.push(p.weight); });
-  let lo = Math.min(...vals), hi = Math.max(...vals);
-  const showGoal = Number.isFinite(goal) && goal >= lo - 4 && goal <= hi + 4;
-  if (showGoal) { lo = Math.min(lo, goal); hi = Math.max(hi, goal); }
-  if (hi - lo < 2) { const mid = (hi + lo) / 2; lo = mid - 1; hi = mid + 1; }
-  lo = Math.floor(lo - 0.3); hi = Math.ceil(hi + 0.3);
-
-  const first = data[0].date;
-  const spanDays = Math.max(1, daysBetween(first, data[data.length - 1].date));
-  const x = (d) => pad.l + (daysBetween(first, d) / spanDays) * (W - pad.l - pad.r);
-  const y = (v) => pad.t + ((hi - v) / (hi - lo)) * (H - pad.t - pad.b);
-
-  // grid lines with "nice" steps
-  const span = hi - lo;
-  const step = span <= 4 ? 1 : span <= 10 ? 2 : span <= 25 ? 5 : 10;
-  let grid = '';
-  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
-    grid += `<line class="grid" x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}"/>
-      <text class="axis" x="${pad.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
-  }
-  // x labels: start, middle, end
-  const lbl = (d, anchor) => `<text class="axis" x="${x(d)}" y="${H - 6}" text-anchor="${anchor}">${prettyDate(d)}</text>`;
-  const mid = data[Math.floor(data.length / 2)].date;
-  const xl = lbl(first, 'start') + (data.length > 6 ? lbl(mid, 'middle') : '') + lbl(data[data.length - 1].date, 'end');
-
-  const r = data.length > 120 ? 1.8 : data.length > 45 ? 2.5 : 3.5;
-  const dots = data.filter((p) => p.weight !== null)
-    .map((p) => `<circle class="dot" cx="${x(p.date).toFixed(1)}" cy="${y(p.weight).toFixed(1)}" r="${r}"/>`).join('');
-  const path = data.map((p, i) => `${i ? 'L' : 'M'}${x(p.date).toFixed(1)},${y(p.trend).toFixed(1)}`).join('');
-  const goalLine = showGoal ? `<line class="goal" x1="${pad.l}" x2="${W - pad.r}" y1="${y(goal)}" y2="${y(goal)}"/>` : '';
-
-  const last = data[data.length - 1];
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img"
-      aria-label="Weight chart: trend ${fmt(data[0].trend)} to ${fmt(last.trend)} kg">
-    ${grid}${goalLine}${dots}<path class="trend" d="${path}"/>${xl}
-    <circle cx="${x(last.date)}" cy="${y(last.trend)}" r="4.5" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/>
-  </svg>`;
-  $('#goalKey').hidden = $('#goalKeyText').hidden = !showGoal;
+  renderGlow($('#chart'), series, { range, goal: state.settings.goal, inspect: true, uid: 'main' });
 }
 
 document.querySelectorAll('[data-range]').forEach((b) =>

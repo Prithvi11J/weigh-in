@@ -1,7 +1,7 @@
 // Offline support. Network first (so updates arrive straight away), cache as fallback.
 // Bump VERSION whenever files change.
-const VERSION = 'weighin-v7';
-const FILES = ['./', './index.html', './styles.css', './app.js', './logic.js', './quotes.js', './manifest.webmanifest',
+const VERSION = 'weighin-v8';
+const FILES = ['./', './index.html', './styles.css', './app.js', './logic.js', './quotes.js', './charts.js', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

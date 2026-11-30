@@ -13,7 +13,7 @@ Each day the trend moves 10% of the way toward the new reading, so one salty din
 - One-tap logging, pre-filled with yesterday's weight, with −/+ 0.05 kg buttons (2-decimal readings like 70.15 are kept)
 - Trend weight, weekly change, change since start, BMI (if you add your height)
 - Goal weight with a projected date at your current pace
-- Chart (30 days / 90 days / all) with daily dots and the trend line
+- Chart (30 days / 90 days / all): glowing trend line, faint daily dots, labelled goal line; touch and slide to see any day's scale weight and trend
 - History with edit and delete; back-fill a missed day using the date picker
 - Typo guard (e.g. 7.5 instead of 75) and a check for readings far from your trend
 - Black theme (electric blue or Ferrari red accent), a daily motivation line and a greeting (add your name in settings)
