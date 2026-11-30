@@ -1,0 +1,10 @@
+{
+  "name": "weight-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A simple daily weight tracker that runs on your phone.",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}

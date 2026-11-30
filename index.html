@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Weigh-in</title>
+  <meta name="description" content="Log your morning weight in seconds and see your real trend.">
+  <meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1412" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Weigh-in">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <h1>Weigh-in</h1>
+      <span id="streak" class="chip" hidden></span>
+    </header>
+
+    <div id="backupNudge" class="nudge" hidden>
+      <span>Your weights live only on this phone. Save a backup?</span>
+      <button type="button" class="link" data-action="backup">Save now</button>
+    </div>
+
+    <!-- Log -->
+    <section class="card" aria-labelledby="logTitle">
+      <div class="log-head">
+        <h2 id="logTitle">Today's weight</h2>
+        <label class="date-pick">
+          <span class="sr-only">Date</span>
+          <input id="date" type="date">
+        </label>
+      </div>
+      <form id="logForm" novalidate>
+        <div class="stepper">
+          <button type="button" class="step" data-step="-0.1" aria-label="Minus 0.1 kg">−</button>
+          <div class="weight-field">
+            <input id="weight" inputmode="decimal" autocomplete="off" placeholder="00.0" aria-label="Weight in kilograms">
+            <span class="unit">kg</span>
+          </div>
+          <button type="button" class="step" data-step="0.1" aria-label="Plus 0.1 kg">+</button>
+        </div>
+        <button id="saveBtn" class="primary" type="submit">Save</button>
+        <p id="formMsg" class="form-msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats" aria-label="Summary">
+      <div class="tile tile-main">
+        <span class="tile-label">Trend weight</span>
+        <span class="tile-value" id="trendVal">–</span>
+        <span class="tile-sub" id="trendSub">Your real weight, without daily water swings</span>
+      </div>
+      <div class="tile">
+        <span class="tile-label">This week</span>
+        <span class="tile-value" id="weekVal">–</span>
+        <span class="tile-sub" id="weekSub">Needs 8 days of data</span>
+      </div>
+      <div class="tile">
+        <span class="tile-label">Since start</span>
+        <span class="tile-value" id="startVal">–</span>
+        <span class="tile-sub" id="startSub"></span>
+      </div>
+      <div class="tile">
+        <span class="tile-label">Goal</span>
+        <span class="tile-value" id="goalVal">–</span>
+        <span class="tile-sub" id="goalSub"><button type="button" class="link" data-action="open-settings">Set a goal</button></span>
+      </div>
+    </section>
+
+    <!-- Chart -->
+    <section class="card" aria-labelledby="chartTitle">
+      <div class="card-head">
+        <h2 id="chartTitle">Progress</h2>
+        <div class="seg" role="group" aria-label="Chart range">
+          <button type="button" data-range="30" aria-pressed="true">30D</button>
+          <button type="button" data-range="90" aria-pressed="false">90D</button>
+          <button type="button" data-range="all" aria-pressed="false">All</button>
+        </div>
+      </div>
+      <div id="chart" class="chart"></div>
+      <p class="legend">
+        <span class="key key-dot"></span> Daily weigh-in
+        <span class="key key-line"></span> Trend
+        <span class="key key-goal" id="goalKey" hidden></span><span id="goalKeyText" hidden>Goal</span>
+      </p>
+    </section>
+
+    <!-- History -->
+    <section class="card" aria-labelledby="histTitle">
+      <div class="card-head">
+        <h2 id="histTitle">History</h2>
+        <span class="muted small">Tap an entry to edit</span>
+      </div>
+      <ul id="history" class="history"></ul>
+      <button id="moreBtn" type="button" class="ghost" hidden>Show all</button>
+    </section>
+
+    <!-- Settings -->
+    <details class="card" id="settings">
+      <summary><h2>Goal & height</h2></summary>
+      <form id="settingsForm" class="settings" novalidate>
+        <label>Goal weight (kg)
+          <input id="goal" inputmode="decimal" placeholder="e.g. 70">
+        </label>
+        <label>Height (cm) <span class="muted">for BMI, optional</span>
+          <input id="height" inputmode="numeric" placeholder="e.g. 172">
+        </label>
+        <button type="submit" class="primary">Save settings</button>
+        <p id="settingsMsg" class="form-msg" role="status" aria-live="polite"></p>
+      </form>
+    </details>
+
+    <!-- Backup -->
+    <details class="card" id="backup">
+      <summary><h2>Backup & restore</h2></summary>
+      <div class="backup">
+        <p class="muted small">Your data is stored only on this phone, never online. Save a backup now and then (to Google Drive, WhatsApp-to-self, or Files).</p>
+        <p class="small" id="lastBackup"></p>
+        <button type="button" class="primary" data-action="backup">Save backup</button>
+        <button type="button" class="ghost" data-action="csv">Export for Excel (CSV)</button>
+        <label class="ghost file-btn">Restore from a backup file
+          <input id="importFile" type="file" accept=".json,.csv,application/json,text/csv,text/plain">
+        </label>
+        <p id="backupMsg" class="form-msg" role="status" aria-live="polite"></p>
+      </div>
+    </details>
+
+    <footer class="foot">
+      <p><strong>Tip:</strong> weigh at the same time every morning, after the bathroom and before food or water. Daily numbers jump around by up to 1–2 kg because of water. Watch the <em>trend</em>, not the single day.</p>
+    </footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
