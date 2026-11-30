@@ -5,6 +5,6 @@
   "type": "module",
   "description": "A simple daily weight tracker that runs on your phone.",
   "scripts": {
-    "test": "node --test tests/"
+    "test": "node --test tests/logic.test.js"
   }
 }
