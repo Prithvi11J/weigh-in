@@ -99,14 +99,12 @@
     </section>
 
     <!-- History -->
-    <section class="card" aria-labelledby="histTitle">
-      <div class="card-head">
-        <h2 id="histTitle">History</h2>
-        <span class="muted small">Tap an entry to edit</span>
-      </div>
+    <details class="card" id="historyBox">
+      <summary><h2 id="histTitle">History <span class="muted small" id="histCount"></span></h2></summary>
+      <p class="muted small hist-hint">Tap an entry to edit it.</p>
       <ul id="history" class="history"></ul>
       <button id="moreBtn" type="button" class="ghost" hidden>Show all</button>
-    </section>
+    </details>
 
     <!-- Settings -->
     <details class="card" id="settings">

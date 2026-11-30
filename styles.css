@@ -184,3 +184,6 @@ details[open] > summary::after { transform: rotate(90deg); }
 .quote p { margin: 0; font-size: 1.02rem; line-height: 1.45; font-weight: 550; letter-spacing: -.005em; }
 .quote .quote-label { display: block; color: var(--accent); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
 h1 .dot-accent { color: var(--accent); }
+
+.hist-hint { margin: 10px 0 4px; }
+#histCount { font-weight: 500; margin-left: 4px; }

@@ -255,6 +255,7 @@ window.addEventListener('resize', () => {
 function renderHistory(series) {
   const list = $('#history');
   const real = series.filter((p) => p.weight !== null).reverse();
+  $('#histCount').textContent = real.length ? `· ${real.length} ${real.length === 1 ? 'entry' : 'entries'}` : '';
   if (real.length === 0) {
     list.innerHTML = '<li class="empty-row">No entries yet.</li>';
     $('#moreBtn').hidden = true;
