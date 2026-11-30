@@ -58,6 +58,17 @@ export function round1(n) {
   return Math.round(n * 10) / 10;
 }
 
+/** Scales often show 0.05 kg steps (70.15), so readings keep 2 decimals. */
+export function round2(n) {
+  return Math.round(n * 100) / 100;
+}
+
+/** 70.15 -> "70.15", 70.1 -> "70.1", 70 -> "70.0" */
+export function formatWeight(n) {
+  const two = round2(n).toFixed(2);
+  return two.endsWith('0') ? two.slice(0, -1) : two;
+}
+
 /** entries: { 'YYYY-MM-DD': kg } -> sorted array [{date, weight}] */
 export function sortedEntries(entries) {
   return Object.keys(entries || {})
@@ -178,7 +189,7 @@ export function parseImport(text) {
   let skipped = 0;
   for (const [date, value] of Object.entries(raw)) {
     const w = parseWeight(value);
-    if (isValidKey(date) && validateWeight(w) === null) entries[date] = round1(w);
+    if (isValidKey(date) && validateWeight(w) === null) entries[date] = round2(w);
     else if (date !== 'date') skipped++;
   }
   if (Object.keys(entries).length === 0) throw new Error('No valid weight entries found in this file.');

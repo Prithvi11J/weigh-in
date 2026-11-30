@@ -121,3 +121,11 @@ test('import gives friendly errors', () => {
   assert.throws(() => parseImport('{oops'), /not a valid/);
   assert.throws(() => parseImport('hello,world'), /No valid/);
 });
+
+test('2-decimal scale readings are kept and shown', async () => {
+  const { formatWeight } = await import('../logic.js');
+  assert.deepEqual(parseImport('2026-08-10,70.15\n2026-08-11,70.10').entries, { '2026-08-10': 70.15, '2026-08-11': 70.1 });
+  assert.equal(formatWeight(70.15), '70.15');
+  assert.equal(formatWeight(70.1), '70.1');
+  assert.equal(formatWeight(70), '70.0');
+});

@@ -10,7 +10,7 @@ Weigh-in shows a **trend weight**, an exponentially smoothed average from John W
 Each day the trend moves 10% of the way toward the new reading, so one salty dinner barely moves it, while real fat loss shows up clearly within a week or two.
 
 ## Features
-- One-tap logging, pre-filled with yesterday's weight, with −/+ 0.1 kg buttons
+- One-tap logging, pre-filled with yesterday's weight, with −/+ 0.05 kg buttons (2-decimal readings like 70.15 are kept)
 - Trend weight, weekly change, change since start, BMI (if you add your height)
 - Goal weight with a projected date at your current pace
 - Chart (30 days / 90 days / all) with daily dots and the trend line

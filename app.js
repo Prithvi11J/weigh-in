@@ -1,5 +1,5 @@
 import {
-  dateKey, keyToDate, addDays, daysBetween, parseWeight, validateWeight, round1,
+  dateKey, keyToDate, addDays, daysBetween, parseWeight, validateWeight, round1, round2, formatWeight,
   trendSeries, weeklyChange, goalForecast, streak, bmi, isSuspicious,
   toCSV, toBackupJSON, parseImport,
 } from './logic.js';
@@ -77,11 +77,11 @@ function fillForm(date = today()) {
   const isToday = date === today();
   $('#logTitle').textContent = isToday ? "Today's weight" : prettyDate(date, { weekday: 'short', day: 'numeric', month: 'short' });
   if (existing !== undefined) {
-    weightInput.value = fmt(existing);
+    weightInput.value = formatWeight(existing);
     $('#saveBtn').textContent = 'Update';
   } else {
     const last = lastWeight();
-    weightInput.value = last !== null ? fmt(last) : '';
+    weightInput.value = last !== null ? formatWeight(last) : '';
     $('#saveBtn').textContent = 'Save';
   }
   msg($('#formMsg'), existing !== undefined ? 'Already logged. Change it and tap Update.' : '');
@@ -96,7 +96,7 @@ document.querySelectorAll('[data-step]').forEach((btn) =>
   btn.addEventListener('click', () => {
     const cur = parseWeight(weightInput.value);
     const base = Number.isFinite(cur) ? cur : lastWeight() ?? 70;
-    weightInput.value = fmt(Math.max(0, base + Number(btn.dataset.step)));
+    weightInput.value = formatWeight(Math.max(0, base + Number(btn.dataset.step)));
   }),
 );
 
@@ -112,16 +112,16 @@ $('#logForm').addEventListener('submit', (e) => {
   delete others[date];
   if (isSuspicious(w, trendSeries(others))) {
     const t = trendSeries(others).at(-1).trend;
-    if (!confirm(`${fmt(w)} kg is far from your trend of ${fmt(t)} kg. Save it anyway?`)) return;
+    if (!confirm(`${formatWeight(w)} kg is far from your trend of ${fmt(t)} kg. Save it anyway?`)) return;
   }
 
   const wasThere = state.entries[date] !== undefined;
-  state.entries[date] = round1(w);
+  state.entries[date] = round2(w);
   if (!persist()) return;
   weightInput.blur();
   render();
   fillForm(today());
-  toast(wasThere ? 'Updated' : `Saved ${fmt(w)} kg`);
+  toast(wasThere ? 'Updated' : `Saved ${formatWeight(w)} kg`);
 });
 
 // ---------- Stats ----------
@@ -266,7 +266,7 @@ function renderHistory(series) {
     return `<li>
       <button type="button" class="row" data-edit="${p.date}">
         <span>${prettyDate(p.date, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
-        <span class="w">${fmt(p.weight)} kg</span>
+        <span class="w">${formatWeight(p.weight)} kg</span>
         <span class="diff ${cls}" title="vs trend">${signed(d)}</span>
       </button>
       <button type="button" class="del" data-del="${p.date}" aria-label="Delete ${p.date}">×</button>
@@ -285,7 +285,7 @@ $('#history').addEventListener('click', (e) => {
     weightInput.focus({ preventScroll: true });
   } else if (del) {
     const d = del.dataset.del;
-    if (!confirm(`Delete ${fmt(state.entries[d])} kg on ${prettyDate(d)}?`)) return;
+    if (!confirm(`Delete ${formatWeight(state.entries[d])} kg on ${prettyDate(d)}?`)) return;
     delete state.entries[d];
     persist();
     render();
@@ -308,7 +308,7 @@ $('#settingsForm').addEventListener('submit', (e) => {
   const h = hText ? parseWeight(hText) : null;
   if (g !== null && validateWeight(g)) { msg($('#settingsMsg'), 'Goal: ' + validateWeight(g), true); return; }
   if (h !== null && !(h >= 100 && h <= 250)) { msg($('#settingsMsg'), 'Height should be in cm, between 100 and 250', true); return; }
-  state.settings.goal = g === null ? null : round1(g);
+  state.settings.goal = g === null ? null : round2(g);
   state.settings.height = h === null ? null : Math.round(h);
   if (!persist()) return;
   msg($('#settingsMsg'), 'Saved');
