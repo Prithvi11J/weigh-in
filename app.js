@@ -1,12 +1,13 @@
 import {
   dateKey, keyToDate, addDays, daysBetween, parseWeight, validateWeight, round1, round2, formatWeight,
   trendSeries, weeklyChange, goalForecast, streak, bmi, isSuspicious,
-  toCSV, toBackupJSON, parseImport,
+  toCSV, toBackupJSON, parseImport, quoteForDay, greeting,
 } from './logic.js';
+import { QUOTES } from './quotes.js';
 
 // ---------- Storage (on this phone only) ----------
 const KEY = 'weighin.v1';
-const blank = () => ({ entries: {}, settings: { goal: null, height: null, lastBackup: null } });
+const blank = () => ({ entries: {}, settings: { goal: null, height: null, name: '', lastBackup: null } });
 
 function load() {
   try {
@@ -299,6 +300,7 @@ $('#moreBtn').addEventListener('click', () => { showAll = !showAll; renderHistor
 function fillSettings() {
   $('#goal').value = Number.isFinite(state.settings.goal) ? state.settings.goal : '';
   $('#height').value = Number.isFinite(state.settings.height) ? state.settings.height : '';
+  $('#name').value = state.settings.name || '';
 }
 $('#settingsForm').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -310,6 +312,7 @@ $('#settingsForm').addEventListener('submit', (e) => {
   if (h !== null && !(h >= 100 && h <= 250)) { msg($('#settingsMsg'), 'Height should be in cm, between 100 and 250', true); return; }
   state.settings.goal = g === null ? null : round2(g);
   state.settings.height = h === null ? null : Math.round(h);
+  state.settings.name = $('#name').value.trim().slice(0, 24);
   if (!persist()) return;
   msg($('#settingsMsg'), 'Saved');
   render();
@@ -356,7 +359,7 @@ document.addEventListener('click', async (e) => {
     return;
   }
   const ok = await shareOrDownload(
-    toBackupJSON({ entries: state.entries, settings: { goal: state.settings.goal, height: state.settings.height } }),
+    toBackupJSON({ entries: state.entries, settings: { goal: state.settings.goal, height: state.settings.height, name: state.settings.name } }),
     `weigh-in-backup-${stamp}.json`, 'application/json',
   );
   if (ok) {
@@ -383,6 +386,7 @@ $('#importFile').addEventListener('change', async (e) => {
     if (settings) {
       if (Number.isFinite(settings.goal)) state.settings.goal = settings.goal;
       if (Number.isFinite(settings.height)) state.settings.height = settings.height;
+      if (typeof settings.name === 'string') state.settings.name = settings.name.slice(0, 24);
     }
     if (!persist()) return;
     fillSettings();
@@ -403,7 +407,13 @@ function renderBackup() {
 }
 
 // ---------- Render all ----------
+function renderPersonal() {
+  $('#hello').textContent = greeting(new Date().getHours(), state.settings.name);
+  $('#quote').textContent = quoteForDay(today(), QUOTES);
+}
+
 function render() {
+  renderPersonal();
   const series = trendSeries(state.entries);
   const st = streak(state.entries, today());
   const chip = $('#streak');

@@ -196,3 +196,18 @@ export function parseImport(text) {
   if (Object.keys(entries).length === 0) throw new Error('No valid weight entries found in this file.');
   return { entries, settings, skipped };
 }
+
+// ---------- Personal touches ----------
+
+/** Same line all day, a different one each day, cycling through the whole list. */
+export function quoteForDay(key, list) {
+  if (!list || list.length === 0) return '';
+  const days = daysBetween('2026-01-01', key);
+  return list[((days % list.length) + list.length) % list.length];
+}
+
+export function greeting(hour, name) {
+  const part = hour < 5 ? 'Up early' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const n = String(name || '').trim();
+  return n ? `${part}, ${n}` : part;
+}

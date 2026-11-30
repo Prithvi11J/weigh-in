@@ -5,12 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Weigh-in</title>
   <meta name="description" content="Log your morning weight in seconds and see your real trend.">
-  <meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b1412" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Weigh-in">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -20,9 +19,14 @@
 <body>
   <main class="wrap">
     <header class="top">
-      <h1>Weigh-in</h1>
+      <div><span class="hello" id="hello">Good morning</span><h1>Weigh-in<span class="dot-accent">.</span></h1></div>
       <span id="streak" class="chip" hidden></span>
     </header>
+
+    <section class="card quote" aria-label="Today's line">
+      <span class="quote-label">Today's line</span>
+      <p id="quote"></p>
+    </section>
 
     <div id="backupNudge" class="nudge" hidden>
       <span>Your weights live only on this phone. Save a backup?</span>
@@ -106,8 +110,11 @@
 
     <!-- Settings -->
     <details class="card" id="settings">
-      <summary><h2>Goal & height</h2></summary>
+      <summary><h2>Name, goal & height</h2></summary>
       <form id="settingsForm" class="settings" novalidate>
+        <label>Your name <span class="muted">for the greeting, optional</span>
+          <input id="name" autocomplete="given-name" placeholder="e.g. Prithvi" maxlength="24">
+        </label>
         <label>Goal weight (kg)
           <input id="goal" inputmode="decimal" placeholder="e.g. 70">
         </label>

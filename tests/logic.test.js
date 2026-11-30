@@ -130,3 +130,21 @@ test('2-decimal scale readings are kept and shown', async () => {
   assert.equal(formatWeight(70.1), '70.1');
   assert.equal(formatWeight(70), '70.0');
 });
+
+test('daily quote is the same all day and changes the next day', async () => {
+  const { quoteForDay } = await import('../logic.js');
+  const { QUOTES } = await import('../quotes.js');
+  assert.ok(QUOTES.length >= 30);
+  assert.equal(quoteForDay('2026-12-01', QUOTES), quoteForDay('2026-12-01', QUOTES));
+  assert.notEqual(quoteForDay('2026-12-01', QUOTES), quoteForDay('2026-12-02', QUOTES));
+  assert.equal(quoteForDay('2025-06-01', ['a', 'b', 'c']).length, 1); // dates before the anchor still work
+  assert.equal(quoteForDay('2026-12-01', []), '');
+});
+
+test('greeting by time of day, with optional name', async () => {
+  const { greeting } = await import('../logic.js');
+  assert.equal(greeting(7, 'Sam'), 'Good morning, Sam');
+  assert.equal(greeting(14, ''), 'Good afternoon');
+  assert.equal(greeting(20, '  '), 'Good evening');
+  assert.equal(greeting(4, 'Sam'), 'Up early, Sam');
+});
