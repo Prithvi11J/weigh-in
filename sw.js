@@ -1,6 +1,8 @@
 // Offline support. Network first (so updates arrive straight away), cache as fallback.
 // Bump VERSION whenever files change.
-const VERSION = 'weighin-v9';
+// Other apps share this web address, so only ever delete caches that start with PREFIX.
+const PREFIX = 'weighin-';
+const VERSION = `${PREFIX}v10`;
 const FILES = ['./', './index.html', './styles.css', './app.js', './logic.js', './quotes.js', './charts.js', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -11,7 +13,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== VERSION).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
